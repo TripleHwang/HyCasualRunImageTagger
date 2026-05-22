@@ -20,7 +20,7 @@
   --blue: #356f9e;
   --purple: #765ca6;
   --radius: 3px;
-  --shadow-hard: 7px 7px 0 rgba(0, 0, 0, 0.62);
+  --shadow-hard: 4px 4px 0 rgba(0, 0, 0, 0.58);
   --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.34);
 }
 
@@ -56,23 +56,23 @@ button,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 33px;
-  border: 2px solid var(--line);
+  min-height: 32px;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--paper-text);
   cursor: pointer;
-  font-weight: 750;
+  font-weight: 720;
   padding: 6px 10px;
   white-space: nowrap;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.58);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.48);
 }
 
 button:hover,
 .file-picker:hover {
   background: #f5e9cc;
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.66);
+  transform: translateY(-1px);
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.58);
 }
 
 button:active,
@@ -100,7 +100,7 @@ input,
 select,
 textarea {
   width: 100%;
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #f2e7cc;
   color: var(--paper-text);
@@ -130,7 +130,7 @@ label {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 3px solid #000;
+  border-bottom: 2px solid #000;
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 18px),
     var(--paper);
@@ -152,7 +152,7 @@ label {
 }
 
 .save-state {
-  border: 2px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--accent-2);
   color: var(--ink);
@@ -160,7 +160,7 @@ label {
   font-weight: 900;
   line-height: 1;
   padding: 4px 8px;
-  box-shadow: 2px 2px 0 #000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.72);
 }
 
 .command-group {
@@ -170,7 +170,7 @@ label {
 }
 
 .command-group + .command-group {
-  border-left: 3px solid var(--line);
+  border-left: 2px solid var(--line);
   padding-left: 12px;
 }
 
@@ -193,7 +193,7 @@ label {
 .video-area,
 .timeline-section,
 .bottom-panel {
-  border: 3px solid #000;
+  border: 2px solid #000;
   border-radius: var(--radius);
   background: var(--charcoal);
   box-shadow: var(--shadow-hard);
@@ -204,8 +204,8 @@ label {
   grid-row: 1 / span 2;
   display: grid;
   align-content: start;
-  gap: 14px;
-  border: 3px solid #000;
+  gap: 13px;
+  border: 2px solid #000;
   border-radius: var(--radius);
   background:
     linear-gradient(90deg, rgba(53, 111, 158, 0.08) 1px, transparent 1px) 0 0 / 22px 22px,
@@ -224,7 +224,7 @@ video {
   display: block;
   width: 100%;
   max-height: 58vh;
-  border-bottom: 3px solid #000;
+  border-bottom: 2px solid #000;
   background:
     linear-gradient(135deg, rgba(239, 201, 76, 0.16), transparent 28%),
     #020202;
@@ -235,8 +235,8 @@ video {
   align-items: center;
   gap: 8px;
   background:
-    repeating-linear-gradient(90deg, rgba(232, 223, 200, 0.04) 0 1px, transparent 1px 20px),
-    var(--charcoal-2);
+    linear-gradient(180deg, rgba(232, 223, 200, 0.04), transparent),
+    #151511;
   padding: 10px;
 }
 
@@ -257,7 +257,7 @@ video {
 
 #timeReadout {
   margin-left: auto;
-  border-bottom: 3px solid var(--accent-2);
+  border-bottom: 2px solid var(--accent-2);
   color: #fff4d6;
   font-variant-numeric: tabular-nums;
   font-weight: 900;
@@ -265,20 +265,20 @@ video {
 }
 
 #currentLevelBadge {
-  border: 2px solid #000;
+  border: 1px solid #000;
   border-radius: var(--radius);
   background: #5fab6f;
   color: #07130a;
   font-size: 12px;
   font-weight: 900;
   padding: 5px 9px;
-  box-shadow: 2px 2px 0 #000;
+  box-shadow: none;
 }
 
 .panel-section {
   display: grid;
   gap: 10px;
-  border-bottom: 3px solid var(--line);
+  border-bottom: 2px solid var(--line);
   padding-bottom: 14px;
 }
 
@@ -289,7 +289,7 @@ video {
 
 h2 {
   margin: 0;
-  border-bottom: 3px solid var(--line);
+  border-bottom: 2px solid var(--line);
   color: var(--paper-text);
   font-size: 13px;
   font-weight: 950;
@@ -307,9 +307,9 @@ h2 {
   justify-content: space-between;
   align-items: center;
   min-width: 0;
-  border-color: #000;
+  border-color: rgba(0, 0, 0, 0.86);
   background:
-    linear-gradient(90deg, var(--tag-color, var(--accent)) 0 8px, transparent 8px),
+    linear-gradient(90deg, var(--tag-color, var(--accent)) 0 6px, transparent 6px),
     var(--paper-2);
   color: var(--paper-text);
   text-align: left;
@@ -317,7 +317,7 @@ h2 {
 
 .tag-button kbd {
   min-width: 22px;
-  border: 2px solid #000;
+  border: 1px solid #000;
   border-radius: var(--radius);
   background: #111;
   color: var(--accent-2);
@@ -326,7 +326,7 @@ h2 {
 }
 
 .empty-selection {
-  border: 2px dashed var(--line);
+  border: 2px dashed rgba(47, 40, 25, 0.72);
   border-radius: var(--radius);
   background: rgba(255, 255, 255, 0.32);
   color: var(--paper-muted);
@@ -373,8 +373,8 @@ h2 {
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 3px solid #000;
-  background: var(--paper);
+  border-bottom: 2px solid #000;
+  background: linear-gradient(180deg, #eee3c9, var(--paper));
   color: var(--paper-text);
   padding: 10px;
 }
@@ -402,9 +402,9 @@ h2 {
   overflow-x: auto;
   overflow-y: hidden;
   background:
-    linear-gradient(to right, rgba(239, 201, 76, 0.28) 1px, transparent 1px) 0 0 / 80px 100%,
-    linear-gradient(to bottom, rgba(232, 223, 200, 0.11) 1px, transparent 1px) 0 0 / 100% 24px,
-    #12120f;
+    linear-gradient(to right, rgba(239, 201, 76, 0.22) 1px, transparent 1px) 0 0 / 80px 100%,
+    linear-gradient(to bottom, rgba(232, 223, 200, 0.08) 1px, transparent 1px) 0 0 / 100% 24px,
+    #10110f;
 }
 
 .timeline-track {
@@ -417,8 +417,8 @@ h2 {
   position: absolute;
   top: 18px;
   height: 112px;
-  border-left: 4px solid var(--accent-2);
-  border-right: 3px solid #000;
+  border-left: 3px solid var(--accent-2);
+  border-right: 2px solid #000;
   background:
     repeating-linear-gradient(-8deg, rgba(239, 201, 76, 0.18) 0 10px, rgba(63, 143, 89, 0.11) 10px 20px),
     rgba(232, 223, 200, 0.08);
@@ -428,14 +428,14 @@ h2 {
   position: absolute;
   top: 8px;
   left: 8px;
-  border: 2px solid #000;
+  border: 1px solid #000;
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--paper-text);
   font-size: 11px;
   font-weight: 950;
   padding: 2px 6px;
-  box-shadow: 2px 2px 0 #000;
+  box-shadow: 1px 1px 0 #000;
 }
 
 .timeline-marker {
@@ -443,11 +443,11 @@ h2 {
   top: 34px;
   width: 12px;
   height: 78px;
-  border: 2px solid #000;
+  border: 1px solid #000;
   border-radius: 0;
   transform: translateX(-50%);
   cursor: pointer;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.72);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.64);
 }
 
 .timeline-marker::before {
@@ -457,13 +457,13 @@ h2 {
   left: -2px;
   width: 24px;
   height: 12px;
-  border: 2px solid #000;
+  border: 1px solid #000;
   background: inherit;
   clip-path: polygon(0 0, 100% 0, 76% 100%, 0 100%);
 }
 
 .timeline-marker.selected {
-  outline: 3px solid var(--accent-2);
+  outline: 2px solid var(--accent-2);
   outline-offset: 4px;
 }
 
@@ -486,8 +486,8 @@ h2 {
 .tabs {
   display: flex;
   gap: 6px;
-  border-bottom: 3px solid #000;
-  background: var(--paper);
+  border-bottom: 2px solid #000;
+  background: linear-gradient(180deg, #eee3c9, var(--paper));
   padding: 8px;
 }
 
@@ -522,7 +522,7 @@ table {
 
 th,
 td {
-  border-bottom: 2px solid rgba(232, 223, 200, 0.13);
+  border-bottom: 1px solid rgba(232, 223, 200, 0.16);
   padding: 8px;
   text-align: left;
   vertical-align: top;
@@ -532,7 +532,7 @@ th {
   position: sticky;
   top: 0;
   z-index: 1;
-  border-bottom: 3px solid #000;
+  border-bottom: 2px solid #000;
   background: var(--paper);
   color: var(--paper-text);
   font-size: 12px;
@@ -549,9 +549,9 @@ tr.selected-row {
 
 .type-pill {
   display: inline-flex;
-  border: 2px solid #000;
+  border: 1px solid #000;
   border-radius: var(--radius);
-  box-shadow: 2px 2px 0 #000;
+  box-shadow: 1px 1px 0 #000;
   color: #070707;
   font-size: 12px;
   font-weight: 950;
@@ -560,14 +560,14 @@ tr.selected-row {
 
 pre {
   overflow: auto;
-  border: 3px solid #000;
+  border: 2px solid #000;
   border-radius: var(--radius);
   background:
     linear-gradient(to bottom, rgba(53, 111, 158, 0.11) 1px, transparent 1px) 0 0 / 100% 24px,
     var(--paper);
   color: var(--paper-text);
   padding: 12px;
-  box-shadow: 4px 4px 0 #000;
+  box-shadow: 2px 2px 0 #000;
 }
 
 .help-grid {
@@ -580,12 +580,12 @@ pre {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  border: 2px solid #000;
+  border: 1px solid #000;
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--paper-text);
   padding: 8px 10px;
-  box-shadow: 3px 3px 0 #000;
+  box-shadow: 2px 2px 0 #000;
 }
 
 kbd {
