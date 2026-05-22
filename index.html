@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Play Video Tagging Tool</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="brand">
+          <strong>Play Video Tagging Tool</strong>
+          <span id="saveState" class="save-state">Unsaved</span>
+        </div>
+        <div class="command-group project-actions" aria-label="Project actions">
+          <label class="file-picker">
+            <input id="videoInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" />
+            Video
+          </label>
+          <button id="newProjectButton" type="button">New</button>
+          <button id="saveButton" type="button">Save Draft</button>
+          <button id="loadButton" type="button">Load Draft</button>
+        </div>
+        <div class="command-group export-actions" aria-label="Export actions">
+          <button id="exportRawButton" type="button">raw_tags.json</button>
+          <button id="exportProfileButton" type="button">level_profile.json</button>
+          <button id="exportBeatsButton" type="button">unity_beats.json</button>
+          <button id="exportCsvButton" type="button">summary.csv</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="video-area" aria-label="Video player">
+          <video id="video" controls></video>
+          <div class="transport">
+            <button id="playButton" type="button">Play</button>
+            <button id="backFineButton" type="button">-0.1s</button>
+            <button id="backButton" type="button">-0.5s</button>
+            <button id="forwardButton" type="button">+0.5s</button>
+            <button id="forwardFineButton" type="button">+0.1s</button>
+            <label>
+              Speed
+              <select id="speedSelect">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+            </label>
+            <span id="timeReadout">00:00.0 / 00:00.0</span>
+            <span id="currentLevelBadge">Lv. 1</span>
+          </div>
+        </section>
+
+        <aside class="tag-panel" aria-label="Tag panel">
+          <div class="panel-section">
+            <label>
+              Game
+              <input id="gameNameInput" type="text" value="Reference Runner" />
+            </label>
+            <label>
+              Project ID
+              <input id="projectIdInput" type="text" value="ref_runner_001" />
+            </label>
+            <label>
+              Base Speed
+              <input id="baseSpeedInput" type="number" min="0.1" step="0.1" value="8" />
+            </label>
+          </div>
+
+          <div class="panel-section">
+            <h2>Quick Tags</h2>
+            <div id="quickTags" class="quick-tags"></div>
+            <button id="undoButton" type="button">Undo Last Tag</button>
+          </div>
+
+          <div class="panel-section selected-editor">
+            <h2>Selected Tag</h2>
+            <div id="emptySelection" class="empty-selection">No tag selected</div>
+            <form id="tagEditor" hidden>
+              <label>
+                Time
+                <input id="editTime" type="number" min="0" step="0.1" />
+              </label>
+              <label>
+                Type
+                <select id="editType"></select>
+              </label>
+              <label>
+                Level
+                <input id="editLevel" type="number" min="1" step="1" />
+              </label>
+              <label>
+                Lane
+                <select id="editLane"></select>
+              </label>
+              <label>
+                Intensity
+                <select id="editIntensity"></select>
+              </label>
+              <label>
+                Value
+                <input id="editValueText" type="text" placeholder="+20, -10, x2" />
+              </label>
+              <label>
+                Confidence
+                <select id="editConfidence">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </label>
+              <label>
+                Note
+                <textarea id="editNote" rows="3"></textarea>
+              </label>
+              <div class="editor-actions">
+                <button id="applyEditButton" type="submit">Apply</button>
+                <button id="deleteTagButton" type="button">Delete</button>
+              </div>
+            </form>
+          </div>
+        </aside>
+
+        <section class="timeline-section" aria-label="Timeline">
+          <div class="timeline-toolbar">
+            <strong>Timeline</strong>
+            <label>
+              Zoom
+              <input id="zoomRange" type="range" min="1" max="6" value="1" />
+            </label>
+            <span id="eventCount">0 events</span>
+          </div>
+          <div id="timeline" class="timeline" tabindex="0"></div>
+        </section>
+
+        <section class="bottom-panel">
+          <nav class="tabs" aria-label="Data tabs">
+            <button class="tab active" type="button" data-tab="stats">Stats</button>
+            <button class="tab" type="button" data-tab="events">Events</button>
+            <button class="tab" type="button" data-tab="preview">Export Preview</button>
+            <button class="tab" type="button" data-tab="help">Shortcuts</button>
+          </nav>
+          <div id="statsTab" class="tab-page active"></div>
+          <div id="eventsTab" class="tab-page"></div>
+          <div id="previewTab" class="tab-page"></div>
+          <div id="helpTab" class="tab-page"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
