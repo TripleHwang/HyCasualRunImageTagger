@@ -21,6 +21,11 @@
           <button id="newProjectButton" type="button">New</button>
           <button id="saveButton" type="button">Save Draft</button>
           <button id="loadButton" type="button">Load Draft</button>
+          <button id="exportDraftButton" type="button">Export Draft</button>
+          <label class="file-picker">
+            <input id="draftInput" type="file" accept="application/json,.json" />
+            Import Draft
+          </label>
         </div>
         <div class="command-group export-actions" aria-label="Export actions">
           <button id="exportRawButton" type="button">raw_tags.json</button>
@@ -73,6 +78,34 @@
             <h2>Quick Tags</h2>
             <div id="quickTags" class="quick-tags"></div>
             <button id="undoButton" type="button">Undo Last Tag</button>
+          </div>
+
+          <div class="panel-section tag-library">
+            <h2>Tag Library</h2>
+            <div id="tagList" class="tag-list"></div>
+            <form id="tagLibraryForm" class="tag-library-form">
+              <label>
+                Label
+                <input id="tagLabelInput" type="text" placeholder="Coin, Jump, Enemy" />
+              </label>
+              <label>
+                Type
+                <input id="tagTypeInput" type="text" placeholder="coin, jump, enemy" />
+              </label>
+              <label>
+                Shortcut
+                <input id="tagKeyInput" type="text" maxlength="1" placeholder="C" />
+              </label>
+              <label>
+                Color
+                <input id="tagColorInput" type="color" value="#73c7d8" />
+              </label>
+              <div class="editor-actions">
+                <button id="newTagDefinitionButton" type="button">New Tag</button>
+                <button id="saveTagButton" type="submit">Add / Update</button>
+                <button id="deleteTagDefinitionButton" type="button">Delete</button>
+              </div>
+            </form>
           </div>
 
           <div class="panel-section selected-editor">

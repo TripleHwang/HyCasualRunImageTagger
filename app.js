@@ -1,4 +1,4 @@
-const TAGS = [
+const DEFAULT_TAGS = [
   { key: "S", type: "level_start", label: "Start", color: "#3fb984" },
   { key: "E", type: "level_end", label: "End", color: "#ef6b73" },
   { key: "F", type: "finish", label: "Finish", color: "#e2b84d" },
@@ -17,6 +17,8 @@ const TAGS = [
 const LANES = ["unknown", "left", "center", "right", "multi"];
 const INTENSITIES = ["low", "mid", "high"];
 const STORAGE_KEY = "play-video-tagging-tool:draft";
+const DRAFT_SCHEMA_VERSION = 2;
+const CORE_TAG_TYPES = new Set(["level_start", "level_end", "finish"]);
 const DEFAULT_DIFFICULTY = {
   targetEventDensity: 0.28,
   targetDangerDensity: 0.1,
@@ -29,6 +31,7 @@ const MERGE_WINDOW = 0.8;
 const els = {
   video: document.querySelector("#video"),
   videoInput: document.querySelector("#videoInput"),
+  draftInput: document.querySelector("#draftInput"),
   playButton: document.querySelector("#playButton"),
   backFineButton: document.querySelector("#backFineButton"),
   backButton: document.querySelector("#backButton"),
@@ -62,19 +65,64 @@ const els = {
   editNote: document.querySelector("#editNote"),
   applyEditButton: document.querySelector("#applyEditButton"),
   deleteTagButton: document.querySelector("#deleteTagButton"),
+  exportDraftButton: document.querySelector("#exportDraftButton"),
+  tagList: document.querySelector("#tagList"),
+  tagLibraryForm: document.querySelector("#tagLibraryForm"),
+  tagLabelInput: document.querySelector("#tagLabelInput"),
+  tagTypeInput: document.querySelector("#tagTypeInput"),
+  tagKeyInput: document.querySelector("#tagKeyInput"),
+  tagColorInput: document.querySelector("#tagColorInput"),
+  newTagDefinitionButton: document.querySelector("#newTagDefinitionButton"),
+  saveTagButton: document.querySelector("#saveTagButton"),
+  deleteTagDefinitionButton: document.querySelector("#deleteTagDefinitionButton"),
 };
 
 let state = {
   videoFileName: "",
+  tags: cloneDefaultTags(),
   events: [],
   selectedId: null,
+  selectedTagType: "level_start",
   createdAt: new Date().toISOString(),
 };
 
 let dirty = false;
 
+function cloneDefaultTags() {
+  return DEFAULT_TAGS.map((tag) => ({ ...tag }));
+}
+
+function projectTags() {
+  if (!Array.isArray(state.tags) || !state.tags.length) state.tags = cloneDefaultTags();
+  return state.tags;
+}
+
+function normalizeTagType(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function normalizeShortcut(value) {
+  return String(value || "").trim().slice(0, 1).toUpperCase();
+}
+
+function normalizeColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(value) ? value : "#73c7d8";
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function tagByType(type) {
-  return TAGS.find((tag) => tag.type === type) || TAGS[TAGS.length - 1];
+  return projectTags().find((tag) => tag.type === type) || { key: "", type, label: type, color: "#87919a" };
 }
 
 function pad(value) {
@@ -444,12 +492,35 @@ function renderTransport() {
 }
 
 function renderQuickTags() {
-  els.quickTags.innerHTML = TAGS.slice(0, 8)
+  els.quickTags.innerHTML = projectTags()
     .map(
       (tag) =>
-        `<button class="tag-button" type="button" data-type="${tag.type}" style="--tag-color:${tag.color}"><span>${tag.label}</span><kbd>${tag.key}</kbd></button>`,
+        `<button class="tag-button" type="button" data-type="${tag.type}" style="--tag-color:${tag.color}"><span>${escapeHtml(tag.label)}</span><kbd>${escapeHtml(tag.key || "-")}</kbd></button>`,
     )
     .join("");
+}
+
+function renderTagLibrary() {
+  els.tagList.innerHTML = projectTags()
+    .map((tag) => {
+      const selected = tag.type === state.selectedTagType ? " selected" : "";
+      const core = CORE_TAG_TYPES.has(tag.type) ? " core" : "";
+      return `<button class="tag-list-item${selected}${core}" type="button" data-type="${tag.type}" style="--tag-color:${tag.color}">
+        <span class="tag-swatch"></span>
+        <span class="tag-list-label">${escapeHtml(tag.label)}</span>
+        <span class="tag-list-meta">${escapeHtml(tag.key || "-")} / ${escapeHtml(tag.type)}</span>
+      </button>`;
+    })
+    .join("");
+  const selected = projectTags().find((tag) => tag.type === state.selectedTagType) || projectTags()[0];
+  if (!selected) return;
+  state.selectedTagType = selected.type;
+  els.tagLabelInput.value = selected.label;
+  els.tagTypeInput.value = selected.type;
+  els.tagTypeInput.disabled = CORE_TAG_TYPES.has(selected.type);
+  els.tagKeyInput.value = selected.key || "";
+  els.tagColorInput.value = normalizeColor(selected.color);
+  els.deleteTagDefinitionButton.disabled = CORE_TAG_TYPES.has(selected.type);
 }
 
 function renderEditor() {
@@ -457,6 +528,9 @@ function renderEditor() {
   els.emptySelection.hidden = Boolean(selected);
   els.tagEditor.hidden = !selected;
   if (!selected) return;
+  if (!projectTags().some((tag) => tag.type === selected.type)) {
+    els.editType.insertAdjacentHTML("beforeend", `<option value="${selected.type}">${selected.type}</option>`);
+  }
   els.editTime.value = selected.time;
   els.editType.value = selected.type;
   els.editLevel.value = selected.level;
@@ -526,13 +600,17 @@ function renderPreview() {
 }
 
 function renderHelp() {
+  const shortcutLabel = projectTags()
+    .filter((tag) => tag.key)
+    .map((tag) => tag.key)
+    .join("/");
   const items = [
     ["Space", "Play / Pause"],
     ["J", "-0.5s"],
     ["L", "+0.5s"],
     ["Shift+J", "-0.1s"],
     ["Shift+L", "+0.1s"],
-    ["S/E/F/R/G/B/O/N", "Add core tag"],
+    [shortcutLabel || "-", "Add mapped tag"],
     ["Z", "Undo last tag"],
     ["Delete", "Delete selected tag"],
     ["Enter", "Focus selected tag time"],
@@ -541,51 +619,153 @@ function renderHelp() {
   els.helpTab.innerHTML = `<div class="help-grid">${items.map(([key, label]) => `<div class="help-item"><kbd>${key}</kbd><span>${label}</span></div>`).join("")}</div>`;
 }
 
+function selectTagDefinition(type) {
+  const tag = projectTags().find((item) => item.type === type);
+  if (!tag) return;
+  state.selectedTagType = tag.type;
+  renderTagLibrary();
+}
+
+function prepareNewTagDefinition() {
+  state.selectedTagType = "";
+  els.tagLabelInput.value = "";
+  els.tagTypeInput.value = "";
+  els.tagTypeInput.disabled = false;
+  els.tagKeyInput.value = "";
+  els.tagColorInput.value = "#73c7d8";
+  els.deleteTagDefinitionButton.disabled = true;
+  document.querySelectorAll(".tag-list-item").forEach((item) => item.classList.remove("selected"));
+}
+
+function saveTagDefinition() {
+  const selectedType = state.selectedTagType;
+  const type = normalizeTagType(els.tagTypeInput.value);
+  const label = els.tagLabelInput.value.trim();
+  const key = normalizeShortcut(els.tagKeyInput.value);
+  const color = normalizeColor(els.tagColorInput.value);
+  if (!type || !label) return;
+  if (CORE_TAG_TYPES.has(selectedType) && selectedType !== type) return;
+  const tags = projectTags();
+  const selectedIndex = tags.findIndex((tag) => tag.type === selectedType);
+  const existingIndex = tags.findIndex((tag) => tag.type === type);
+  if (selectedIndex !== -1 && selectedType !== type && existingIndex !== -1) return;
+  if (key) {
+    tags.forEach((tag) => {
+      if (tag.type !== type && tag.key?.toLowerCase() === key.toLowerCase()) tag.key = "";
+    });
+  }
+  if (selectedIndex !== -1 && selectedType !== type) {
+    state.events = state.events.map((event) => (event.type === selectedType ? { ...event, type } : event));
+    tags[selectedIndex] = { key, type, label, color };
+  } else if (existingIndex !== -1) {
+    tags[existingIndex] = { ...tags[existingIndex], key, label, color };
+  } else {
+    tags.push({ key, type, label, color });
+  }
+  state.selectedTagType = type;
+  markDirty();
+  render();
+}
+
+function deleteTagDefinition() {
+  const type = state.selectedTagType;
+  if (CORE_TAG_TYPES.has(type)) return;
+  const tags = projectTags();
+  const index = tags.findIndex((tag) => tag.type === type);
+  if (index === -1) return;
+  tags.splice(index, 1);
+  state.selectedTagType = tags[0]?.type || "level_start";
+  markDirty();
+  render();
+}
+
 function render() {
   els.eventCount.textContent = `${state.events.length} events`;
+  setupSelect(els.editType, projectTags().map((tag) => tag.type));
+  renderQuickTags();
+  renderTagLibrary();
   renderEditor();
   renderTimeline();
   renderStats();
   renderEvents();
   renderPreview();
+  renderHelp();
+}
+
+function buildDraft() {
+  return {
+    schemaVersion: DRAFT_SCHEMA_VERSION,
+    project: getProject(),
+    baseSpeed: Number(els.baseSpeedInput.value) || 8,
+    tags: projectTags(),
+    events: state.events,
+    createdAt: state.createdAt,
+    updatedAt: new Date().toISOString(),
+    videoFileName: state.videoFileName,
+  };
+}
+
+function applyDraft(draft) {
+  els.gameNameInput.value = draft.project?.gameName || "Reference Runner";
+  els.projectIdInput.value = draft.project?.id || "ref_runner_001";
+  els.baseSpeedInput.value = draft.baseSpeed || 8;
+  const tags = Array.isArray(draft.tags) && draft.tags.length ? draft.tags : cloneDefaultTags();
+  state = {
+    videoFileName: draft.videoFileName || draft.project?.videoFileName || "",
+    tags: tags.map((tag) => ({
+      key: normalizeShortcut(tag.key),
+      type: normalizeTagType(tag.type),
+      label: String(tag.label || tag.type || "Tag").trim(),
+      color: normalizeColor(tag.color),
+    })).filter((tag) => tag.type && tag.label),
+    events: Array.isArray(draft.events) ? draft.events : [],
+    selectedId: null,
+    selectedTagType: "level_start",
+    createdAt: draft.createdAt || draft.project?.createdAt || new Date().toISOString(),
+  };
+  if (!state.tags.length) state.tags = cloneDefaultTags();
+  state.selectedTagType = state.tags[0]?.type || "level_start";
+  markDirty(false);
+  render();
 }
 
 function saveDraft() {
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      project: getProject(),
-      baseSpeed: els.baseSpeedInput.value,
-      events: state.events,
-      createdAt: state.createdAt,
-      videoFileName: state.videoFileName,
-    }),
-  );
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(buildDraft()));
   markDirty(false);
 }
 
 function loadDraft() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return;
-  const draft = JSON.parse(raw);
-  els.gameNameInput.value = draft.project?.gameName || "Reference Runner";
-  els.projectIdInput.value = draft.project?.id || "ref_runner_001";
-  els.baseSpeedInput.value = draft.baseSpeed || 8;
-  state = {
-    videoFileName: draft.videoFileName || draft.project?.videoFileName || "",
-    events: draft.events || [],
-    selectedId: null,
-    createdAt: draft.createdAt || draft.project?.createdAt || new Date().toISOString(),
-  };
+  applyDraft(JSON.parse(raw));
+}
+
+function exportDraftFile() {
+  const projectId = getProject().id.replace(/[^a-z0-9_-]+/gi, "_") || "project";
+  download(`${projectId}.draft.json`, JSON.stringify(buildDraft(), null, 2), "application/json");
   markDirty(false);
-  render();
+}
+
+function importDraftFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      applyDraft(JSON.parse(String(reader.result || "{}")));
+    } catch {
+      window.alert("Draft file could not be read.");
+    }
+  });
+  reader.readAsText(file);
 }
 
 function resetProject() {
   state = {
     videoFileName: "",
+    tags: cloneDefaultTags(),
     events: [],
     selectedId: null,
+    selectedTagType: "level_start",
     createdAt: new Date().toISOString(),
   };
   els.video.removeAttribute("src");
@@ -595,15 +775,13 @@ function resetProject() {
 }
 
 function setupSelect(select, values) {
-  select.innerHTML = values.map((value) => `<option value="${value}">${value}</option>`).join("");
+  select.innerHTML = values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("");
 }
 
 function setup() {
-  setupSelect(els.editType, TAGS.map((tag) => tag.type));
+  setupSelect(els.editType, projectTags().map((tag) => tag.type));
   setupSelect(els.editLane, LANES);
   setupSelect(els.editIntensity, INTENSITIES);
-  renderQuickTags();
-  renderHelp();
   render();
 
   els.videoInput.addEventListener("change", () => {
@@ -630,6 +808,16 @@ function setup() {
     const button = event.target.closest("button[data-type]");
     if (button) addTag(button.dataset.type);
   });
+  els.tagList.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-type]");
+    if (button) selectTagDefinition(button.dataset.type);
+  });
+  els.newTagDefinitionButton.addEventListener("click", prepareNewTagDefinition);
+  els.tagLibraryForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    saveTagDefinition();
+  });
+  els.deleteTagDefinitionButton.addEventListener("click", deleteTagDefinition);
   els.undoButton.addEventListener("click", undoLastTag);
   els.timeline.addEventListener("click", (event) => {
     const marker = event.target.closest(".timeline-marker");
@@ -663,6 +851,11 @@ function setup() {
   document.querySelector("#newProjectButton").addEventListener("click", resetProject);
   document.querySelector("#saveButton").addEventListener("click", saveDraft);
   document.querySelector("#loadButton").addEventListener("click", loadDraft);
+  els.exportDraftButton.addEventListener("click", exportDraftFile);
+  els.draftInput.addEventListener("change", () => {
+    importDraftFile(els.draftInput.files?.[0]);
+    els.draftInput.value = "";
+  });
   document.querySelector("#exportRawButton").addEventListener("click", () => download("raw_tags.json", JSON.stringify(buildRawTags(), null, 2), "application/json"));
   document.querySelector("#exportProfileButton").addEventListener("click", () => download("level_profile.json", JSON.stringify(buildLevelProfile(), null, 2), "application/json"));
   document.querySelector("#exportBeatsButton").addEventListener("click", () => download("unity_beats.json", JSON.stringify(buildUnityBeats(), null, 2), "application/json"));
@@ -694,7 +887,7 @@ function setup() {
     if (event.key === "Delete") return deleteSelected();
     if (event.key === "Enter" && state.selectedId) return els.editTime.focus();
     if (event.key === "?") document.querySelector('[data-tab="help"]').click();
-    const tag = TAGS.find((item) => item.key.toLowerCase() === event.key.toLowerCase());
+    const tag = projectTags().find((item) => item.key && item.key.toLowerCase() === event.key.toLowerCase());
     if (tag) addTag(tag.type);
   });
 }

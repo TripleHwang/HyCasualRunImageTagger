@@ -286,6 +286,67 @@ h2 {
   text-align: center;
 }
 
+.tag-list {
+  display: grid;
+  gap: 6px;
+  max-height: 150px;
+  overflow: auto;
+}
+
+.tag-list-item {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #111619;
+  color: var(--text);
+  cursor: pointer;
+  padding: 5px 7px;
+  text-align: left;
+}
+
+.tag-list-item:hover,
+.tag-list-item.selected {
+  border-color: var(--accent-line);
+  background: #182026;
+}
+
+.tag-swatch {
+  width: 10px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--tag-color, var(--accent));
+}
+
+.tag-list-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag-list-meta {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tag-library-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tag-library-form .editor-actions {
+  grid-column: 1 / -1;
+}
+
+#tagColorInput {
+  min-height: 34px;
+  padding: 3px;
+}
+
 .empty-selection {
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius);
